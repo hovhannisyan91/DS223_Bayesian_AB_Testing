@@ -22,8 +22,8 @@ services:
     image: dpage/pgadmin4
     profiles: ["tools"]
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-student@example.com}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-local-pgadmin}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     ports:
       - "${PGADMIN_PORT:-5050}:80"
     volumes:
@@ -42,36 +42,36 @@ services:
       db:
         condition: service_healthy
 
-  backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    restart: unless-stopped
-    environment:
-      DATABASE_URL: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
-    ports:
-      - "${BACKEND_PORT:-8000}:8000"
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-    depends_on:
-      etl:
-        condition: service_completed_successfully
+#   backend:
+#     build:
+#       context: .
+#       dockerfile: backend/Dockerfile
+#     restart: unless-stopped
+#     environment:
+#       DATABASE_URL: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+#     ports:
+#       - "${BACKEND_PORT:-8000}:8000"
+#     healthcheck:
+#       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+#       interval: 5s
+#       timeout: 5s
+#       retries: 12
+#     depends_on:
+#       etl:
+#         condition: service_completed_successfully
 
-  frontend:
-    build:
-      context: ./front
-      dockerfile: Dockerfile
-    restart: unless-stopped
-    environment:
-      API_URL: http://backend:8000
-    ports:
-      - "${FRONTEND_PORT:-8501}:8501"
-    depends_on:
-      backend:
-        condition: service_healthy
+#   frontend:
+#     build:
+#       context: ./front
+#       dockerfile: Dockerfile
+#     restart: unless-stopped
+#     environment:
+#       API_URL: http://backend:8000
+#     ports:
+#       - "${FRONTEND_PORT:-8501}:8501"
+#     depends_on:
+#       backend:
+#         condition: service_healthy
 
 volumes:
   postgres_data:
