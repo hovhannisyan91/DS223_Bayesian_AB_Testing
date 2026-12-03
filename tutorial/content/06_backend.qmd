@@ -47,7 +47,7 @@ It is a strong choice for this project because it provides:
 - fast development for prototypes,
 - and a clean path from MVP to production.
 
-For our project, FastAPI will eventually sit between:
+In the repository product, FastAPI sits between:
 
 - the Streamlit frontend,
 - and the PostgreSQL database.
@@ -430,7 +430,8 @@ def update_after_feedback(carousel: dict[str, Any], clicked_alt_id: Optional[int
     if not displayed_ids:
         displayed_ids = sample_carousel(carousel)
 
-    found_clicked = False
+    if clicked_alt_id is not None and clicked_alt_id not in displayed_ids:
+        raise HTTPException(status_code=400, detail="Clicked alternative is not in the current display")
 
     for alt in carousel["alternatives"]:
         if alt["alt_id"] in displayed_ids:
@@ -438,12 +439,8 @@ def update_after_feedback(carousel: dict[str, Any], clicked_alt_id: Optional[int
             if clicked_alt_id is not None and alt["alt_id"] == clicked_alt_id:
                 alt["alpha"] += 1
                 alt["clicks"] += 1
-                found_clicked = True
             else:
                 alt["beta"] += 1
-
-    if clicked_alt_id is not None and not found_clicked:
-        raise HTTPException(status_code=400, detail="Clicked alternative is not in the current display")
 
     event = {
         "timestamp": now_str(),
@@ -462,7 +459,8 @@ def build_summary(carousel: dict[str, Any]) -> dict[str, Any]:
     stats = get_stats(carousel)
     total_impressions = sum(row["impressions"] for row in stats)
     total_clicks = sum(row["clicks"] for row in stats)
-    average_reward = (total_clicks / total_impressions) if total_impressions else 0.0
+    rounds = len(carousel["history"])
+    average_reward = (total_clicks / rounds) if rounds else 0.0
 
     return {
         "carousel_id": carousel["carousel_id"],
@@ -593,7 +591,8 @@ def get_analytics(carousel_id: str) -> dict[str, Any]:
 
     total_impressions = sum(row["impressions"] for row in stats_sorted)
     total_clicks = sum(row["clicks"] for row in stats_sorted)
-    average_reward = (total_clicks / total_impressions) if total_impressions else 0.0
+    rounds = len(carousel["history"])
+    average_reward = (total_clicks / rounds) if rounds else 0.0
 
     return {
         "carousel_id": carousel["carousel_id"],
@@ -870,18 +869,16 @@ sequenceDiagram
 
 **Read top to bottom:** each response provides information needed by the next request. The client keeps the returned identifier rather than inventing one.
 
-## How the Frontend Will Use These Requests Later
+## From the Practice API to the Connected Product
 
-Later, the Streamlit frontend will call these endpoints.
-
-For example:
+The practice prototype demonstrates the following contract:
 
 - the Create Carousels page will call `POST /carousels`
 - the Interaction page will call `GET /carousels/{carousel_id}/display`
 - feedback buttons will call `POST /carousels/{carousel_id}/feedback`
 - the Analytics page will call `GET /carousels/{carousel_id}/analytics`
 
-This means the frontend can stay focused on UI while FastAPI handles the application logic.
+The connected repository product uses its own contract: Streamlit loads saved projects with `GET /carousels`, sends feedback with `POST /interactions`, and derives charts from the returned counters. Sampling remains in Streamlit. The [worked example](08_worked_example.qmd) follows that product contract.
 
 ---
 

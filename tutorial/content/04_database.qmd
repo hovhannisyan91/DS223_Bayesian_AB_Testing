@@ -9,14 +9,17 @@ image_path: "../img/database"
 
 This lesson connects Python objects to persistent PostgreSQL records for the carousel product. We will explain ORM concepts, read the product's actual SQLAlchemy models, follow a database transaction, and configure the connection with an `.env` file.
 
-### Two Schema Versions in This Repository
+### One Product Schema and a Separate Exercise
 
-| Version | Source | How to recognize it |
-|---|---|---|
-| **Current backend product models** | `app/backend/db/models.py` | UUID carousel `id`; three tables: `carousels`, `alternatives`, and `interactions`; displayed alternative IDs stored in JSON. |
-| **Normalized ETL teaching design** | `app/etl/Database/models.py` | Integer `carousel_id`; four tables, including `interaction_events` and `event_displayed_alternatives`. |
+The API and ETL share the models in `app/backend/db/models.py`: UUID carousel
+IDs and three tables (`carousels`, `alternatives`, `interactions`). ETL imports
+these models and inserts a small three-offer example.
 
-Use the backend version when following the current API. The normalized design is retained below as a separate data-modeling exercise. Give the exercises separate databases: tables with the same names have different columns and key types. `create_all()` creates missing tables; it does not migrate one design into the other.
+The normalized four-table design below is an independent modeling exercise.
+Save its code in a separate practice folder and use a separate database. It is
+not the product's ETL schema. `create_all()` creates missing tables; it does not
+migrate one design into another. Product startup rejects tables missing required
+columns rather than overwriting data.
 
 ## What Is an ORM?
 
@@ -61,7 +64,7 @@ flowchart LR
 
 ## The Product's Actual SQLAlchemy Models
 
-The following code is copied from **`app/backend/db/models.py`**. `Base` comes from `app/backend/db/database.py`, where the backend creates its engine and session factory.
+The following simplified excerpt illustrates **`app/backend/db/models.py`**. The source also defines deterministic relationship ordering and uniqueness constraints. `Base` comes from `app/backend/db/database.py`, where the backend creates its engine and session factory.
 
 ```python
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, JSON
@@ -298,7 +301,7 @@ SELECT name FROM carousels WHERE name = 'Summer offers';
 
 ## Normalized ETL Design: A Separate Exercise
 
-The following four-table design belongs to **`app/etl/Database/models.py`**. It stores displayed alternatives in individual rows rather than the backend's JSON list. Its integer carousel IDs and table names differ from the backend model version above.
+The following four-table design is a **standalone practice exercise**. It stores displayed alternatives in individual rows rather than the product's JSON list. Save the practice files in a separate folder; the repository ETL now imports the product models instead.
 
 ![Normalized ETL schema]({{< meta image_path >}}/erd.png)
 
@@ -627,7 +630,7 @@ class EventDisplayedAlternatives(Base):
 
 ### Create Tables for the ETL Exercise
 
-From the ETL Python environment, create the normalized tables in its separate practice database:
+From your separate practice folder and Python environment, create the normalized tables in a separate database:
 
 ```python
 from Database.database import Base, engine
@@ -643,13 +646,13 @@ From the repository root, change to `app/`. With the configuration below prepare
 
 ```bash
 cd app
-docker compose up -d db pgadmin
+docker compose --profile tools up -d db pgadmin
 ```
 
 If the services are already built, you can also run:
 
 ```bash
-docker compose up -d db pgadmin
+docker compose --profile tools up -d db pgadmin
 ```
 
 ---
@@ -732,7 +735,7 @@ flowchart TB
 
 **Follow the arrows:** a file on disk does not automatically become configuration inside every container. Compose first reads values for substitution. We then choose which values to pass to each container through `environment` or `env_file`.
 
-The relevant pattern in the repository is:
+The product uses explicit `environment` mappings as shown below. You can optionally use `env_file` in a separate exercise to pass additional settings:
 
 ```yaml
 services:
@@ -745,16 +748,14 @@ services:
 
   backend:
     # Build settings omitted from this excerpt.
-    env_file:
-      - .env
     environment:
-      DATABASE_URL: postgresql://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+      DATABASE_URL: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
 ```
 
 1. `${DB_USER}` is replaced by Compose before it starts the containers.
 2. The database image expects `POSTGRES_USER`; `DB_USER` is our configuration key mapped to it.
-3. `env_file` passes file entries into the backend's environment.
-4. The explicit `environment` entry supplies `DATABASE_URL`; it takes precedence over an `env_file` value with the same name.
+3. The explicit `environment` entry supplies `DATABASE_URL` to both backend and ETL.
+4. An optional `env_file` would pass file entries into a container; an explicit `environment` value takes precedence when a key appears in both.
 
 Read [Compose interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) and [container environment configuration](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/).
 
@@ -762,8 +763,8 @@ Read [Compose interpolation](https://docs.docker.com/compose/how-tos/environment
 
 | Where Python is running | Example connection URL |
 |---|---|
-| Inside the backend container on the Compose network | `postgresql://carousel_user:local_demo_password@db:5432/carousel_tutorial` |
-| Directly on the laptop, with PostgreSQL published on port `5432` | `postgresql://carousel_user:local_demo_password@localhost:5432/carousel_tutorial` |
+| Inside the backend container on the Compose network | `postgresql+psycopg2://carousel_user:local_demo_password@db:5432/carousel_tutorial` |
+| Directly on the laptop, with PostgreSQL published on port `5432` | `postgresql+psycopg2://carousel_user:local_demo_password@localhost:5432/carousel_tutorial` |
 
 Inside a container, `localhost` refers to that container. On the Compose network, the service name `db` resolves to the database service. A password containing URL-reserved characters needs URL encoding or a structured SQLAlchemy `URL` object when building a connection URL.
 
@@ -882,3 +883,31 @@ JOIN event_displayed_alternatives d
 WHERE e.carousel_id = 1
 ORDER BY e.round_number, d.slot_position;
 ```
+
+
+## Query the Product's Three-Offer Example
+
+The queries above belong to the normalized exercise. For the actual product,
+start the full Compose stack and query its UUID-based seed project:
+
+```sql
+SELECT alt_id, title, alpha, beta, impressions, clicks,
+       alpha::numeric / (alpha + beta) AS posterior_mean
+FROM alternatives
+WHERE carousel_id = '00000000-0000-4000-8000-000000000001'
+ORDER BY alt_id;
+```
+
+**Expected in a fresh database:** three rows with alpha=1, beta=1, zero counters,
+and posterior mean 0.5. Reading rows does not record impressions.
+
+```sql
+SELECT round, displayed, clicked, reward
+FROM interactions
+WHERE carousel_id = '00000000-0000-4000-8000-000000000001'
+ORDER BY round;
+```
+
+**Expected before feedback:** no rows. A completed round adds one event. The API
+saves that event, the displayed counters and the next round in one transaction.
+ETL reruns skip existing UUIDs so they do not reset user feedback.

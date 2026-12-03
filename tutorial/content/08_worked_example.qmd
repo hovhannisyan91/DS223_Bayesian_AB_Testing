@@ -1,0 +1,161 @@
+---
+title: "One Click, Three Offers"
+subtitle: "A small example from arithmetic to the connected product"
+categories: [Python, Product, Testing]
+---
+
+## The Question
+
+We have three offers and room to show two. What changes if we show offers 1
+and 2, and the user clicks offer 1?
+
+Start every offer with **Beta(1, 1)**. Alpha counts the prior plus clicks; beta
+counts the prior plus displayed rounds without a click. The posterior mean is
+alpha divided by alpha plus beta.
+
+| Offer | Before | Observation | After | Mean after |
+|---|---|---|---|---|
+| 1 | Beta(1, 1) | Displayed and clicked | Beta(2, 1) | 2/3 |
+| 2 | Beta(1, 1) | Displayed, no click | Beta(1, 2) | 1/3 |
+| 3 | Beta(1, 1) | Hidden | Beta(1, 1) | 1/2 |
+
+**Read one row at a time.** Every displayed offer gains an impression. Only the
+clicked offer gains a click. The hidden offer provides no new evidence.
+
+## Try the Arithmetic Without Any Services
+
+Save this as `three_offers.py` in a practice folder and run
+`python three_offers.py`. It uses only Python's standard library.
+
+```python
+offers = {
+    1: {"alpha": 1, "beta": 1},
+    2: {"alpha": 1, "beta": 1},
+    3: {"alpha": 1, "beta": 1},
+}
+displayed = [1, 2]
+clicked = 1
+
+for offer_id in displayed:
+    if offer_id == clicked:
+        offers[offer_id]["alpha"] += 1
+    else:
+        offers[offer_id]["beta"] += 1
+
+for offer_id, counts in offers.items():
+    mean = counts["alpha"] / (counts["alpha"] + counts["beta"])
+    print(f"Offer {offer_id}: {mean:.3f}")
+```
+
+Expected output:
+
+```text
+Offer 1: 0.667
+Offer 2: 0.333
+Offer 3: 0.500
+```
+
+A short, documented arithmetic example also lives in `app/ds/main.py`. From
+the repository root, `python -m app.ds.main` prints these same means. It is
+a standalone teaching example, not a separate model service.
+
+**Exercise:** change `clicked = 1` to `clicked = None` and run the file again.
+Expect means **0.333, 0.333, 0.500**. Both displayed offers gained a failure.
+
+## Try the Connected Product
+
+Start Docker Desktop. On a fresh clone, copy `app/.env.example` to
+`app/.env` and choose local credentials. Keep an existing environment file.
+
+```bash
+cd app
+docker compose up --build -d
+docker compose ps -a
+```
+
+ETL finishes with exit code 0 after inserting the example. PostgreSQL and the
+backend become healthy; the frontend remains running.
+
+1. Open <http://localhost:8501>.
+2. On Create Carousels, choose **Create three-offer example**.
+3. Open Interaction. The initial display is `[1, 2]`.
+4. Click Alternative 1 and inspect Analytics.
+
+Expect three alternatives, two impressions in total, one click, one completed
+round, and the posterior means in the table above. Later displays are sampled
+randomly; the first fixed display makes the example repeatable.
+
+Open a fresh browser session. Saved counters and history remain in PostgreSQL.
+The new session can sample a new display. Resampling alone does not change
+statistics; feedback completes a round.
+
+## Follow the HTTP Boundary
+
+The repository API uses full UUIDs under `id`, unlike the short IDs in the
+[standalone FastAPI prototype](06_backend.qmd).
+
+In <http://localhost:8000/docs>, create a fresh project with:
+
+```json
+{"name": "Three offers", "total_alternatives": 3, "visible_count": 2}
+```
+
+Copy its returned `id` and submit this body to `POST /interactions`:
+
+```json
+{
+  "carousel_id": "YOUR_FULL_UUID",
+  "round": 1,
+  "displayed": [1, 2],
+  "clicked": 1,
+  "reward": 1
+}
+```
+
+Use `GET /carousels/{carousel_id}` to read back the result. The response
+contains `round_number: 2`, three alternatives and one interaction. The
+database saves the event, counters and next round in one transaction.
+
+| Try next | Expected result |
+|---|---|
+| Repeat the exact round-1 request | 409; no extra observations |
+| Submit `clicked: 3` for display `[1, 2]` | 422; the clicked offer was hidden |
+| Submit `displayed: [1, 1]` | 422; display IDs must be unique |
+| Submit round 2 with `clicked: null` and `reward: 0` | 200; both shown offers gain a failure |
+| Reset with `PUT /carousels/{id}/reset` | Initial priors, zero counters, empty history |
+
+For a checked Python client, return to the repository root and run:
+
+```bash
+python examples/carousel_walkthrough.py
+```
+
+Install the root `requirements-dev.txt` first. The script creates and deletes
+its own temporary project. It does not alter other projects.
+
+## Distinguish Two Metrics
+
+After the scripted click round and no-click round, we have:
+
+- **1 click / 2 rounds = 50% average reward.**
+- **1 click / 4 offer impressions = 25% empirical CTR.**
+
+A round can show multiple offers, so those denominators differ. The posterior
+mean also includes the prior and is neither of these aggregate metrics.
+
+## Turn the Example into a Product Check
+
+From the repository root, run:
+
+```bash
+python -m pytest -q
+```
+
+The tests check HTTP validation, saved posterior updates, duplicate-round
+rejection, reset/deletion, the Streamlit actions, and repeatable ETL loading.
+They also execute the tutorial's standalone prototype and this arithmetic
+example. This gives the team a concrete check to repeat after a change.
+
+Continue with [product planning](01_problem_definition.qmd),
+[database records](04_database.qmd), or
+[docstrings and MkDocs](07_documentation.qmd).

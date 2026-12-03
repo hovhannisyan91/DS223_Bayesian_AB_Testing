@@ -43,6 +43,8 @@ website:
         href: content/06_backend.qmd
       - text: "Documentation | MKdocs"
         href: content/07_documentation.qmd
+      - text: "Worked example"
+        href: content/08_worked_example.qmd
       
     right:
       - icon: github

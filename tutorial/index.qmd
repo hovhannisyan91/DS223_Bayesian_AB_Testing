@@ -23,6 +23,9 @@ The [Product section](content/01_problem_definition.qmd) walks through the full 
 
 ## Tutorial Guide
 
+For a small runnable starting point, try [One Click, Three Offers](content/08_worked_example.qmd).
+It starts with plain Python, then follows the same observation through the connected product.
+
 - [Product](content/01_problem_definition.qmd): learn MVP planning, prioritization, roadmaps, and microservices through diagrams and the Bayesian Carousel example.
 - [Docker](content/02_docker.qmd): understand images, containers, and Compose through commands and expected outputs.
 - [Git](content/03_git.qmd): track changes and develop features in small steps.
@@ -30,3 +33,4 @@ The [Product section](content/01_problem_definition.qmd) walks through the full 
 - [Frontend | Streamlit](content/05_frontend.qmd): build the user interface.
 - [Backend | FastAPI](content/06_backend.qmd): understand HTTP methods and practice requests, responses, validation, and Python API calls.
 - [Documentation | MkDocs](content/07_documentation.qmd): explain how to run and use the product.
+- [Worked example](content/08_worked_example.qmd): check three offers, one click, saved counters, and simple product tests.

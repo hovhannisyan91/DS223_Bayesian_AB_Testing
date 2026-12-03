@@ -158,7 +158,7 @@ We will go over these during live sessions.
 
 - `postgres:17`
 - `dpage/pgadmin4`
-- `python:3.13-slim`
+- `python:3.14-slim`
 - `jupyter/base-notebook`
 
 
@@ -205,16 +205,16 @@ The **Client** is the command-line tool. The **Server** is Docker Engine, which 
 ### 2. Download an Image
 
 ```bash
-docker pull python:3.12-slim
+docker pull python:3.14-slim
 ```
 
 **Expected output, abbreviated:**
 
 ```text
-3.12-slim: Pulling from library/python
+3.14-slim: Pulling from library/python
 ...: Pull complete
 Digest: sha256:<image digest>
-Status: Downloaded newer image for python:3.12-slim
+Status: Downloaded newer image for python:3.14-slim
 ```
 
 If it is already downloaded and current, the final status can say **Image is up to date**. No container has been started yet.
@@ -227,7 +227,7 @@ docker image ls python
 
 ```text
 REPOSITORY   TAG         IMAGE ID       ...
-python       3.12-slim   <image-id>     ...
+python       3.14-slim   <image-id>     ...
 ```
 
 This lists the local image package. Compare it with the running-container list in the next step.
@@ -235,7 +235,7 @@ This lists the local image package. Compare it with the running-container list i
 ### 3. Start a Container and Publish a Port
 
 ```bash
-docker run --name tutorial-web -d -p 8088:8000 python:3.12-slim python -u -m http.server 8000
+docker run --name tutorial-web -d -p 8088:8000 python:3.14-slim python -u -m http.server 8000
 ```
 
 **Expected output:**
@@ -247,7 +247,7 @@ docker run --name tutorial-web -d -p 8088:8000 python:3.12-slim python -u -m htt
 - `--name tutorial-web` gives the instance a memorable name.
 - `-d` leaves it running in the background.
 - `-p 8088:8000` forwards host port `8088` to container port `8000`.
-- `python:3.12-slim` selects the image.
+- `python:3.14-slim` selects the image.
 - Everything after the image name is the program to run inside the container.
 
 Open `http://localhost:8088`. You should see a directory listing from the Python HTTP server.
@@ -426,7 +426,7 @@ The most common instructions are:
 ### Example 1 | Simple Python Application
 
 ```dockerfile
-FROM python:3.13-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
@@ -442,7 +442,7 @@ CMD ["python", "main.py"]
 
 **Step by step:**
 
-- `FROM python:3.13-slim` starts from a lightweight Python image
+- `FROM python:3.14-slim` starts from a lightweight Python image
 - `WORKDIR /app` creates and uses `/app` as the working directory
 - `COPY requirements.txt .` copies the dependency file into the image
 - `RUN pip install ...` installs Python packages
@@ -451,7 +451,7 @@ CMD ["python", "main.py"]
 
 ```{mermaid}
 flowchart TD
-    A[FROM python:3.13-slim] --> B[WORKDIR /app]
+    A[FROM python:3.14-slim] --> B[WORKDIR /app]
     B --> C[COPY requirements.txt]
     C --> D[RUN pip install]
     D --> E[COPY source code]
@@ -463,7 +463,7 @@ flowchart TD
 **For our frontend, we may use Streamlit. A Dockerfile for the frontend could look like this:**
 
 ```dockerfile
-FROM python:3.13-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
@@ -1058,3 +1058,33 @@ docker volume rm postgres_data
 Without volumes, removing or recreating containers can cause important data to be lost.
 
 :::
+
+
+## Run This Repository's Small Product
+
+On a fresh clone, copy `app/.env.example` to `app/.env` and choose local
+credentials. Keep an existing environment file. Start Docker Desktop, then:
+
+```bash
+cd app
+docker compose up --build -d
+docker compose ps -a
+```
+
+**Expected:** `db` becomes healthy, `etl` exits with code 0, `backend` becomes
+healthy, and `frontend` runs. ETL is a completed job, so an exited container is
+correct here. The startup chain is **database → ETL → API → frontend**.
+
+Open <http://localhost:8501> and try the three-offer example. From `app/`, use
+`docker compose logs etl backend` to investigate a failed startup. For pgAdmin,
+run `docker compose --profile tools up -d pgadmin`.
+
+The current configuration uses named volumes. `docker compose down` stops the
+stack and keeps data. Adding `-v` deletes those volumes and their observations.
+Old `app/postgres_data/` bind directories are left untouched; they are not
+migrated into the new volume. Use a separate database when practicing a different
+schema.
+
+**Exercise:** stop the stack with `docker compose down`, start it again, and
+verify an observation is still saved. Do this on a practice database. See the
+[worked example](08_worked_example.qmd) for the expected observations.

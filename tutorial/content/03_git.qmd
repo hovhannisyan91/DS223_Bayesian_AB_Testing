@@ -704,3 +704,22 @@ flowchart TD
     G --> H[Pull updated main]
     H --> A
 ```
+
+
+## A Small Change You Can Review
+
+Suppose you improve the explanation of a posterior mean. Keep the function's
+docstring, its small example, and the related tutorial sentence together.
+
+```bash
+# From the repository root, after editing:
+python -m pytest -q
+mkdocs build --strict
+git diff --check
+git diff -- app/ds/main.py tutorial/content/08_worked_example.qmd
+```
+
+**Expected:** the tests execute the arithmetic examples, MkDocs builds the
+reference, and the diff shows the changes you intended. Review the diff before
+choosing which files to stage. A small example with expected output makes a
+change easier for a teammate to assess.
