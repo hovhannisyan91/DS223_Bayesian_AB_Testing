@@ -32,6 +32,7 @@ Open:
 
 ETL should finish with exit code 0. It is a job, so it does not remain running.
 The backend waits for ETL; Streamlit waits for the backend.
+Docker Compose groups these services under the project name `ds223-bandits`.
 
 On **Create Carousels**, choose **Create three-offer example**, open
 **Interaction**, and click **Alternative 1**. On **Analytics**, its posterior
