@@ -1,5 +1,7 @@
 
 
+"""Explain posterior estimates, observed click rates and reward history."""
+
 import pandas as pd
 import streamlit as st
 
@@ -39,14 +41,18 @@ if selected_id:
 
     total_impressions = int(stats["impressions"].sum())
     total_clicks = int(stats["clicks"].sum())
-    avg_reward = total_clicks / total_impressions if total_impressions else 0.0
+    completed_rounds = len(carousel["history"])
+    avg_reward = total_clicks / completed_rounds if completed_rounds else 0.0
     best_alt = champion_title
 
     k1, k2, k3, k4 = st.columns(4)
-    k1.metric("Rounds", max(carousel["round_number"] - 1, 0))
+    k1.metric("Rounds", completed_rounds)
     k2.metric("Total Impressions", total_impressions)
     k3.metric("Total Clicks", total_clicks)
     k4.metric("Average Reward", f"{avg_reward:.2%}")
+
+    st.caption("Average reward is clicks per completed round. Empirical CTR is clicks per offer impression. "
+               "Posterior mean includes the Beta(1, 1) prior; the champion is the current leader, not a proven winner.")
 
     st.write(f"**Champion bandit by posterior mean:** {best_alt}")
 

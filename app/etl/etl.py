@@ -1,60 +1,86 @@
+"""Load a small, repeatable example into the same schema used by FastAPI.
+
+Run from the repository root after initializing tables:
+    python -m app.etl.etl
+
+Existing seed UUIDs are skipped, so rerunning ETL never resets observations or
+overwrites titles edited by a user. CSV files are validated before any writes.
+"""
+
+import csv
+from collections import defaultdict
 from pathlib import Path
+from uuid import UUID
+from sqlalchemy.orm import Session, sessionmaker
 
-import pandas as pd
-from sqlalchemy.dialects.postgresql import insert
-
-from Database.database import SessionLocal
-from Database.models import Alternative, Carousel
-
+from app.backend.db.database import SessionLocal
+from app.backend.db.models import Alternative, Carousel
+from app.backend.db.schemas import AlternativeBase, CarouselCreate
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
-def _read_csv(filename: str) -> pd.DataFrame:
-    return pd.read_csv(DATA_DIR / filename, comment="#")
+def _read_csv(path: Path) -> list[dict]:
+    """Read UTF-8 records, ignoring comment lines beginning with #."""
+    with path.open(encoding="utf-8", newline="") as source:
+        return list(csv.DictReader(line for line in source if not line.startswith("#")))
 
 
-def _upsert_rows(session, model, rows, key_columns, update_columns):
-    if not rows:
-        return
+def load_seed_data(session_factory: sessionmaker[Session] = SessionLocal, data_dir: Path = DATA_DIR) -> int:
+    """Insert missing seed projects in one transaction and return their count.
 
-    statement = insert(model).values(rows)
-    excluded = statement.excluded
-    statement = statement.on_conflict_do_update(
-        index_elements=key_columns,
-        set_={column: getattr(excluded, column) for column in update_columns},
-    )
-    session.execute(statement)
+    Args:
+        session_factory: SQLAlchemy sessionmaker bound to the target database.
+        data_dir: Folder containing carousels.csv and alternatives.csv.
 
+    Returns:
+        Number of newly inserted projects; a repeated run returns zero.
 
-def load_seed_data():
-    carousels = _read_csv("carousels.csv").to_dict(orient="records")
-    alternatives = _read_csv("alternatives.csv").to_dict(orient="records")
+    Raises:
+        ValueError: Duplicate UUIDs, incomplete alternatives or invalid counters.
+        FileNotFoundError: A required CSV file is absent.
 
-    with SessionLocal() as session:
-        _upsert_rows(
-            session,
-            Carousel,
-            carousels,
-            key_columns=["carousel_id"],
-            update_columns=["name", "total_alternatives", "visible_count", "is_active"],
+    Example:
+        A fresh database receives one three-offer carousel. Running this
+        function a second time leaves its statistics and history untouched.
+    """
+    projects = _read_csv(data_dir / "carousels.csv")
+    alternatives = defaultdict(list)
+    for row in _read_csv(data_dir / "alternatives.csv"):
+        cid = UUID(row.pop("carousel_id"))
+        for key in ("alt_id", "alpha", "beta", "impressions", "clicks"):
+            row[key] = int(row[key])
+        alternatives[cid].append(AlternativeBase.model_validate(row))
+    validated = []
+    seen = set()
+    for row in projects:
+        cid = UUID(row.pop("id"))
+        if cid in seen:
+            raise ValueError("Seed carousel UUIDs must be unique")
+        seen.add(cid)
+        settings = CarouselCreate(
+            name=row["name"], total_alternatives=int(row["total_alternatives"]),
+            visible_count=int(row["visible_count"]),
         )
-        _upsert_rows(
-            session,
-            Alternative,
-            alternatives,
-            key_columns=["alt_id"],
-            update_columns=[
-                "carousel_id",
-                "title",
-                "alpha",
-                "beta",
-                "impressions",
-                "clicks",
-            ],
-        )
-        session.commit()
+        options = alternatives[cid]
+        if sorted(option.alt_id for option in options) != list(range(1, settings.total_alternatives + 1)):
+            raise ValueError("Seed alternatives must cover IDs 1 through total_alternatives exactly once")
+        if any(option.impressions or option.clicks for option in options):
+            raise ValueError("Seed data must start with zero observations")
+        validated.append((cid, settings, options))
+    if set(alternatives) - seen:
+        raise ValueError("Seed alternatives reference an unknown carousel")
+    inserted = 0
+    with session_factory.begin() as session:
+        for cid, settings, options in validated:
+            if session.get(Carousel, cid) is not None:
+                continue
+            project = Carousel(id=cid, **settings.model_dump())
+            project.alternatives = [Alternative(**option.model_dump()) for option in options]
+            session.add(project)
+            inserted += 1
+    return inserted
 
 
 if __name__ == "__main__":
-    load_seed_data()
+    print(f"Inserted {load_seed_data()} example carousel(s).")

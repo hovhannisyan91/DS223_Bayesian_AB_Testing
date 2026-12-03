@@ -1,16 +1,12 @@
-# app.py
+"""Streamlit entry point with explicit navigation across three product pages."""
 
 import streamlit as st
 
-from bandit_utils import init_state
-
 st.set_page_config(
     page_title="Bayesian Carousel Bandits",
-    page_icon="",
+    page_icon="🎠",
     layout="wide",
 )
-
-init_state()
 
 navigation = st.navigation(
     [

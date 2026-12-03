@@ -7,13 +7,14 @@ name = "front"
 version = "0.1.0"
 description = "Streamlit frontend for the DS223 group project"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14,<3.15"
 dependencies = [
     "numpy>=2.0.0",
     "pandas>=3.0.2",
     "scipy>=1.17.1",
     "streamlit>=1.56.0",
+    "requests>=2.32.0",
 ]
 
 [tool.setuptools]
-py-modules = ["bandit_utils"]
+py-modules = ["bandit_utils", "api_client"]

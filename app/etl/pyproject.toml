@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bandit-etl"
+version = "0.1.0"
+description = "Validated, repeatable seed data for the carousel product"
+requires-python = ">=3.14,<3.15"
+dependencies = ["sqlalchemy>=2.0,<3", "psycopg2-binary>=2.9,<3", "pydantic>=2.5,<3"]
+
+[tool.setuptools]
+packages = ["etl", "etl.Database"]
+package-dir = {etl = "."}
+
+[tool.setuptools.package-data]
+etl = ["data/*.csv"]

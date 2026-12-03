@@ -1,4 +1,4 @@
-# pages/2_Interaction.py
+"""Complete rounds by clicking a visible option or recording no click."""
 
 import streamlit as st
 
@@ -15,6 +15,7 @@ from bandit_utils import (
 init_state()
 
 st.title("Interaction")
+st.caption("Each completed round counts one impression per visible offer. Resampling alone does not change statistics.")
 
 selected_id = select_carousel_widget("interaction")
 if selected_id:

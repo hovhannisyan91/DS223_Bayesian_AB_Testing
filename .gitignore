@@ -4,6 +4,13 @@ app/etl/*
 !app/etl/create_tables.py
 !app/etl/Database/
 !app/etl/Database/*.py
+!app/etl/Dockerfile
+!app/etl/pyproject.toml
+!app/etl/uv.lock
+!app/etl/.python-version
+!app/etl/README.md
+!app/etl/data/
+!app/etl/data/*.csv
 .vscode
 pgadmin_data/
 postgres_data/
@@ -152,7 +159,9 @@ celerybeat.pid
 *.sage.py
 
 # Environments
-# .env
+.env
+*.local.env
+!.env.example
 .envrc
 .venv
 env/

@@ -1,10 +1,12 @@
-# pages/1_Create_Carousels.py
+"""Create, inspect, reset and delete saved carousel experiments."""
 
 import streamlit as st
 
 from bandit_utils import (
     carousels_table,
     create_carousel,
+    create_example_carousel,
+    delete_carousel,
     get_carousel,
     init_state,
     sample_carousel,
@@ -16,6 +18,13 @@ init_state()
 
 st.title("Create Carousels")
 st.caption("Start here to create a carousel project and choose how many bandits are visible per round.")
+
+with st.expander("Try a simple example", expanded=True):
+    st.write("Create three offers and show two. On Interaction, click Alternative 1 once. "
+             "Its posterior mean becomes 2/3; Alternative 2 becomes 1/3; the hidden offer stays at 1/2.")
+    if st.button("Create three-offer example"):
+        create_example_carousel()
+        st.success("Example created. Open Interaction to try the first round.")
 
 with st.form("create_carousel_form", clear_on_submit=True):
     name = st.text_input(
@@ -43,7 +52,9 @@ with st.form("create_carousel_form", clear_on_submit=True):
         total_alternatives = int(total_alternatives)
         visible_count = int(visible_count)
 
-        if visible_count > total_alternatives:
+        if not name.strip():
+            st.error("Enter a carousel name.")
+        elif visible_count > total_alternatives:
             st.error("Visible area cannot be greater than total alternatives.")
         else:
             carousel_id = create_carousel(name, total_alternatives, visible_count)
@@ -77,6 +88,6 @@ else:
             st.rerun()
 
         if st.button("Delete selected carousel", type="secondary"):
-            # TODO: Delete carousel via API: DELETE /carousels/{selected_id}
+            delete_carousel(selected_id)
             st.success("Selected carousel deleted.")
             st.rerun()

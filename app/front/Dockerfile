@@ -1,11 +1,14 @@
-FROM python:3.12-slim
+FROM python:3.14-slim
 
 WORKDIR /app
 
-COPY . .
+COPY pyproject.toml ./
 
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir .
+# Install dependencies before copying source so docstring/UI edits reuse them.
+RUN --mount=type=cache,target=/root/.cache/pip \
+    python -c "import subprocess, tomllib; subprocess.check_call(['pip', 'install', *tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']])"
+
+COPY . .
 
 EXPOSE 8501
 

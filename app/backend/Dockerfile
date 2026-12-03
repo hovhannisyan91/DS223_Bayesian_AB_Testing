@@ -1,20 +1,9 @@
-FROM python:3.12-slim
+FROM python:3.14-slim
 
-WORKDIR /app
+WORKDIR /workspace
+COPY __init__.py ./app/__init__.py
+COPY backend/ ./app/backend/
+RUN --mount=type=cache,target=/root/.cache/pip pip install ./app/backend
 
-# Install runtime dependencies
-RUN pip install --no-cache-dir \
-    fastapi>=0.104.0 \
-    uvicorn>=0.24.0 \
-    sqlalchemy>=2.0.0 \
-    psycopg2-binary>=2.9.0 \
-    pydantic>=2.5.0
-
-# Copy backend code
-COPY backend/ ./backend/
-
-# Expose port
 EXPOSE 8000
-
-# Run the app
-CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.backend.main:app", "--host", "0.0.0.0", "--port", "8000"]
