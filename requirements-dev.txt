@@ -1,0 +1,7 @@
+# Install from the repository root with Python 3.14.
+-e ./app/backend
+-e ./app/front
+pytest>=8,<10
+httpx>=0.27,<1
+mkdocs-material>=9,<10
+mkdocstrings[python]>=0.27,<3
