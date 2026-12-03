@@ -1,22 +1,39 @@
-## APP
+# Streamlit reference
 
-### Main.py
+The three pages create projects, collect feedback and explain the results.
+`api_client` talks to FastAPI with a timeout. `bandit_utils` converts responses
+to tables, selects the current display and prepares charts.
 
-::: app.front.main
+Saved state is reloaded on each page rerun. The current sampled display stays
+in the browser session while its round is current. A new browser session may
+sample a new display, while saved observations remain.
 
-### Bandit Utils.py
+Start from the repository root with `streamlit run app/front/main.py`. Set
+`API_URL` for your backend; the local default is `http://localhost:8000`.
+
+## HTTP client
+
+::: app.front.api_client
+
+## Shared helpers
 
 ::: app.front.bandit_utils
 
-### Analytics.py
+## Entry point
 
-::: app.front.pages.Analytics
+::: app.front.main
 
-### Create Carousels.py
+## Pages
 
 ::: app.front.pages.Create_Carousels
 
-### Interaction.py
-
 ::: app.front.pages.Interaction
 
+::: app.front.pages.Analytics
+
+## Standalone arithmetic example
+
+Run `python -m app.ds.main` without starting any services. Its docstring examples
+are also executed by pytest.
+
+::: app.ds.main

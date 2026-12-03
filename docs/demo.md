@@ -1,66 +1,19 @@
-# DS223 Marketing Analytics - Group Project Demo
+# Five-minute product demo
 
-## Product Overview
+1. Start the stack with `docker compose up --build -d` from `app/`.
+   Check `docker compose ps -a`: ETL exits 0; database and API are healthy.
+2. Open <http://localhost:8501>, choose **Create three-offer example**, and
+   explain that three alternatives compete for two slots.
+3. Open **Interaction**. Click Alternative 1 in the first display.
+4. Open **Analytics**. Show means 2/3, 1/3, and 1/2. Explain the prior,
+   observed CTR, and why an unobserved offer is still uncertain.
+5. Open a fresh browser session. The saved project and feedback still exist.
+6. Try **Resample without update**. Counters stay unchanged. Complete a
+   **No click / Next round** to add impressions and failures.
+7. Open <http://localhost:8000/docs> and inspect the same project through GET.
+8. Reset the selected demo project: settings stay, observations clear.
+   Delete it and verify it disappears.
 
-**Product Name:** Bayesian Carousel Bandits  
-**Course:** DS223 Group Project  
-
-This project demonstrates a marketing analytics platform that uses a microservice architecture to connect a database, backend API, frontend app, and supporting data science logic.
-
----
-
-## Problem Definition
-
-Marketing teams often need to decide which product, offer, or content alternative should be displayed to users. This project models carousel alternatives and interaction events so teams can test, track, and improve those decisions.
-
----
-
-## Solution Architecture
-
-**Microservice Components:**
-
-- Frontend: Streamlit interface for interacting with the product.
-- Backend: FastAPI service exposing endpoints for application logic.
-- Database: PostgreSQL storage for carousels, alternatives, and interactions.
-- Data Science: Python module for modeling or decision logic.
-- Documentation: MkDocs and Quarto tutorial.
-
----
-
-## Live Demo Flow
-
-### 1. Product Overview
-
-- Problem statement
-- MVP scope
-- Architecture summary
-
-### 2. Frontend
-
-- Navigate through the Streamlit interface
-- Create carousels
-- Review analytics
-
-### 3. Backend
-
-- FastAPI endpoints
-- Request and response flow
-- Swagger documentation
-
-### 4. Database
-
-- Schema design
-- Example records
-- Interaction-event storage
-
-### 5. Documentation
-
-- MkDocs documentation
-- Quarto tutorial
-
----
-
-## Final Notes
-
-Use this page as the demo script and keep implementation details in the module-specific tabs.
-
+Use [the worked example](examples.md) for exact numbers and runnable requests.
+Reference details come from the Python docstrings on the API, Models, APP and
+ETL pages. The Quarto tutorial teaches how to build the components in stages.

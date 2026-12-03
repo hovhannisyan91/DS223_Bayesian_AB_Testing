@@ -35,10 +35,12 @@ theme:
 nav:
   - Home: index.md
   - Demo: demo.md
+  - Simple example: examples.md
   - ETL: etl.md
   - API: api.md
   - APP: app.md
   - API models: api_models.md
+  - Testing: testing.md
   - Tutorial: https://hovhannisyan91.github.io/DS223_Bayesian_AB_Testing/tutorial/
 
 markdown_extensions:
@@ -49,7 +51,13 @@ markdown_extensions:
   - pymdownx.superfences
 
 plugins:
+  - search
   - mkdocstrings:
       handlers:
         python:
           paths: ["."]
+          options:
+            docstring_style: google
+            show_root_heading: true
+            show_source: false
+            members_order: source
