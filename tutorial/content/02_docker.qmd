@@ -348,7 +348,7 @@ The repository's Compose file is at `app/docker-compose.yaml`. From the reposito
 
 ```bash
 cd app
-docker compose --env-file .env config --services
+docker compose config --services
 ```
 
 **Expected service names, with order allowed to vary:**
@@ -363,21 +363,26 @@ frontend
 
 This checks configuration and lists service names without starting them. The [database lesson](04_database.qmd#environment-variables-and-the-env-file) explains how to create `app/.env` using placeholder credentials.
 
-For the **backend model version** of the product, use a database initialized with those models, then start these services:
+Start all services with one command:
 
 ```bash
-docker compose up -d --build db backend frontend
+docker compose up
 ```
 
 **Expected output, abbreviated after the image build:**
 
 ```text
-Container postgresql_db_aua   Healthy
-Container bandit_backend     Started
-Container streamlit_frontend Started
+Container ds223-bandits-db-1         Healthy
+Container ds223-bandits-etl-1        Exited
+Container ds223-bandits-backend-1    Started
+Container ds223-bandits-frontend-1   Started
+Container ds223-bandits-pgadmin-1    Started
 ```
 
-`--build` rebuilds application images before starting the services; `-d` keeps them in the background. The backend waits for the database health check. The ETL service uses a different schema version, explained in the database lesson, so it is a separate exercise. See [Compose up](https://docs.docker.com/reference/cli/docker/compose/up/).
+The application's build policy builds the images before startup, reusing cached
+layers. PostgreSQL starts first, ETL seeds the product tables, and the backend
+and frontend remain running. Add `-d` to run in the background. See
+[Compose up](https://docs.docker.com/reference/cli/docker/compose/up/).
 
 | Question | Command from `app/` | What to expect |
 |---|---|---|
@@ -430,12 +435,13 @@ FROM python:3.14-slim
 
 WORKDIR /app
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked
 
 COPY . .
 
-CMD ["python", "main.py"]
+CMD ["uv", "run", "python", "main.py"]
 ```
 
 #### What happens in this example?
@@ -444,18 +450,19 @@ CMD ["python", "main.py"]
 
 - `FROM python:3.14-slim` starts from a lightweight Python image
 - `WORKDIR /app` creates and uses `/app` as the working directory
-- `COPY requirements.txt .` copies the dependency file into the image
-- `RUN pip install ...` installs Python packages
+- `RUN pip install uv` installs the dependency manager
+- `COPY pyproject.toml uv.lock ./` copies the dependency declarations and lockfile
+- `RUN uv sync --locked` installs the locked Python packages
 - `COPY . .` copies the application code
 - `CMD [...]` starts the application when the container runs
 
 ```{mermaid}
 flowchart TD
     A[FROM python:3.14-slim] --> B[WORKDIR /app]
-    B --> C[COPY requirements.txt]
-    C --> D[RUN pip install]
+    B --> C[Install uv and copy project files]
+    C --> D[RUN uv sync]
     D --> E[COPY source code]
-    E --> F[CMD python main.py]
+    E --> F[CMD uv run python main.py]
 ```
 
 ### Example 2 | Streamlit Application
@@ -467,10 +474,9 @@ FROM python:3.14-slim
 
 WORKDIR /app
 
-COPY pyproject.toml .
-COPY uv.lock .
-
-RUN pip install uv && uv sync
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked
 
 COPY . .
 
@@ -1067,23 +1073,22 @@ credentials. Keep an existing environment file. Start Docker Desktop, then:
 
 ```bash
 cd app
-docker compose up --build -d
-docker compose ps -a
+docker compose up
 ```
 
 **Expected:** `db` becomes healthy, `etl` exits with code 0, `backend` becomes
 healthy, and `frontend` runs. ETL is a completed job, so an exited container is
 correct here. The startup chain is **database → ETL → API → frontend**.
 
-Open <http://localhost:8501> and try the three-offer example. From `app/`, use
-`docker compose logs etl backend` to investigate a failed startup. For pgAdmin,
-run `docker compose --profile tools up -d pgadmin`.
+Open <http://localhost:8501> and try the three-offer example. pgAdmin starts with
+the stack at <http://localhost:5050>. From another terminal in `app/`, use
+`docker compose logs etl backend` to investigate a failed startup.
 
-The current configuration uses named volumes. `docker compose down` stops the
-stack and keeps data. Adding `-v` deletes those volumes and their observations.
-Old `app/postgres_data/` bind directories are left untouched; they are not
-migrated into the new volume. Use a separate database when practicing a different
-schema.
+The current configuration uses bind mounts: database files appear in
+`app/postgres_data/` and pgAdmin files in `app/pgadmin_data/`. Show these folders
+to see where the containers store data on your computer. `docker compose down`
+stops the stack and keeps both folders. Deleting a data folder deletes that
+service's stored data. Use a separate database when practicing a different schema.
 
 **Exercise:** stop the stack with `docker compose down`, start it again, and
 verify an observation is still saved. Do this on a practice database. See the

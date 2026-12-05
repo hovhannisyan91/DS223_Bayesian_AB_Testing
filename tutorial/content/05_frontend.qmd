@@ -153,11 +153,9 @@ FROM python:3.14-slim
 
 WORKDIR /app
 
-# Copy pyproject.toml
-COPY pyproject.toml .
-
-# Install dependencies
-RUN pip install --no-cache-dir -e .
+RUN pip install --no-cache-dir uv
+COPY pyproject.toml uv.lock ./
+RUN uv sync --locked
 
 # Copy app code
 COPY . .
@@ -166,7 +164,7 @@ COPY . .
 EXPOSE 8501
 
 # Run the app
-CMD ["streamlit", "run", "main.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+CMD ["uv", "run", "streamlit", "run", "main.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
 ```
 
 

@@ -14,38 +14,24 @@ image_path: "../img/mkdocs"
 
 Mkdocs documents your code and puts it in html format.
 
-### Step 1: Create a Virtual Environment
+### Step 1: Install uv
 
-#### Option 1: Using `venv`
+Install `uv` once using pip:
 
-```bash 
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-#### Option 2: Using `conda`
-
-
-```bash  
-conda create -n myenv python=3.14
-conda activate myenv
-```
-#### Option 3: Using `uv` (RECOMMENDED)
-
-
-```bash  
+```bash
 pip install uv
-uv venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 ```
+
+After that, use uv to manage the project environment and dependencies.
 
 ### Step 2: Install mkdocs
 
-**After activating your virtual environment, you can install `mkdocs` and the necessary plugins using pip:**
+The root `pyproject.toml` includes MkDocs and its plugins in the development
+dependencies. From the repository root:
 
 ```bash
-pip install mkdocs-material
-pip install "mkdocstrings[python]"
-pip install pillow cairosvg
+uv sync --locked
+uv run mkdocs build --strict
 ```
 
 ### Step 3: File Structure
@@ -178,38 +164,26 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
         with:
           python-version: "3.14"
 
-      - name: Cache Python packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements.txt') }}
-          restore-keys: |
-            ${{ runner.os }}-pip-
-
       - name: Install MkDocs dependencies
-        run: |
-          pip install --upgrade pip
-          pip install mkdocs-material
-          pip install "mkdocstrings[python]"
-          pip install pillow cairosvg
+        run: uv sync --locked
       - name: Build MkDocs site
-        run: mkdocs build        
+        run: uv run mkdocs build --strict
       - name: Deploy mkdocs
-        run: mkdocs gh-deploy --force
+        run: uv run mkdocs gh-deploy --force
 ```
 
 
 ### Preview of the documentation
 
-Given that the virtual environment is activated and you are in the **root** directory of your project, you can run the following command to serve the documentation locally:
+From the **root** directory of your project, serve the documentation locally:
 
 ```bash
-mkdocs serve
+uv run mkdocs serve
 ```
 
 
@@ -267,9 +241,9 @@ second copy of the function's API description into each Markdown page.
 From the repository root, with development dependencies installed:
 
 ```bash
-python -m pytest -q
-mkdocs build --strict
-mkdocs serve
+uv run pytest -q
+uv run mkdocs build --strict
+uv run mkdocs serve
 ```
 
 **Expected:** tests execute the function's examples, and the site renders its
@@ -281,7 +255,7 @@ running PostgreSQL server.
 
 | Product | Source | Purpose | Build command from repository root |
 |---|---|---|---|
-| MkDocs | `docs/`, Python docstrings, `mkdocs.yml` | Explain the working product and API | `mkdocs build --strict` |
+| MkDocs | `docs/`, Python docstrings, `mkdocs.yml` | Explain the working product and API | `uv run mkdocs build --strict` |
 | Quarto | `tutorial/*.qmd`, `tutorial/content/*.qmd` | Teach the development process and practice examples | `uv run --project tutorial quarto render tutorial` |
 
 CI runs tests first, builds both sites, and copies the Quarto output under

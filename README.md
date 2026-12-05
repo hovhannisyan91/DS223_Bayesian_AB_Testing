@@ -89,7 +89,7 @@ Install `uv` once, then sync and run checks from the repository root. `uv`
 installs Python 3.14 if needed:
 
 ```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
+pip install uv
 uv sync --locked
 uv run pytest -q
 uv run mkdocs build --strict

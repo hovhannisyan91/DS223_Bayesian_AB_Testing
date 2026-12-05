@@ -11,9 +11,10 @@ This lesson connects Python objects to persistent PostgreSQL records for the car
 
 ### One Product Schema and a Separate Exercise
 
-The API and ETL share the models in `app/backend/db/models.py`: UUID carousel
-IDs and three tables (`carousels`, `alternatives`, `interactions`). ETL imports
-these models and inserts a small three-offer example.
+The API and ETL keep matching model definitions in `app/backend/db/models.py`
+and `app/etl/Database/models.py`: UUID carousel IDs and three tables
+(`carousels`, `alternatives`, `interactions`). ETL uses its own copy and inserts
+a small three-offer example. Update both copies when changing the schema.
 
 The normalized four-table design below is an independent modeling exercise.
 Save its code in a separate practice folder and use a separate database. It is
@@ -73,7 +74,7 @@ from sqlalchemy.orm import relationship
 import uuid
 from datetime import datetime
 
-from .database import Base
+from db.database import Base
 
 class Carousel(Base):
     __tablename__ = "carousels"
@@ -82,7 +83,6 @@ class Carousel(Base):
     name = Column(String, nullable=False)
     total_alternatives = Column(Integer, nullable=False)
     visible_count = Column(Integer, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
     round_number = Column(Integer, default=1)
 
     alternatives = relationship("Alternative", back_populates="carousel", cascade="all, delete-orphan")
@@ -121,7 +121,7 @@ class Interaction(Base):
 - `__tablename__ = "carousels"` chooses the SQL table name.
 - `id` is a UUID primary key. `default=uuid.uuid4` asks SQLAlchemy to generate a fresh identifier during insertion; passing the function lets it run for each new record.
 - `nullable=False` requires values for the name and size settings.
-- `created_at` and `round_number` have Python-side insert defaults.
+- `round_number` and interaction timestamps have Python-side insert defaults.
 - `alternatives` and `interactions` let us navigate from a carousel object to its children.
 
 ### `Alternative`: an Option Belonging to One Carousel
@@ -183,7 +183,6 @@ CREATE TABLE carousels (
 	name VARCHAR NOT NULL,
 	total_alternatives INTEGER NOT NULL,
 	visible_count INTEGER NOT NULL,
-	created_at TIMESTAMP WITHOUT TIME ZONE,
 	round_number INTEGER,
 	PRIMARY KEY (id)
 );
@@ -221,8 +220,8 @@ Notice that `default=1` and `default=datetime.utcnow` do not appear as SQL `DEFA
 This is the table-creation pattern used in `app/backend/main.py`:
 
 ```python
-from .db import models
-from .db.database import engine
+from db import models
+from db.database import engine
 
 models.Base.metadata.create_all(bind=engine)
 ```
@@ -231,11 +230,11 @@ Importing `models` registers the tables with `Base.metadata`. The engine knows h
 
 ### Save a Carousel and Its Alternatives
 
-The next example is written for a Python session launched from `app/`, with the backend dependencies installed and `DATABASE_URL` set to a database using the backend schema.
+The next example is written for `uv run python` launched from `app/backend/`, with `DATABASE_URL` set to a database using the backend schema.
 
 ```python
-from backend.db.database import SessionLocal
-from backend.db.models import Carousel, Alternative
+from db.database import SessionLocal
+from db.models import Carousel, Alternative
 
 with SessionLocal() as session:
     carousel = Carousel(
@@ -277,14 +276,14 @@ flowchart TD
     R --> X
 ```
 
-The example saves the parent and children in one transaction. Compare this with `app/backend/db/crud.py`, whose current creation function commits the parent first and the alternatives in a second transaction. Grouping dependent changes in one transaction is a useful improvement when they should succeed together. See [session and transaction basics](https://docs.sqlalchemy.org/en/20/orm/session_basics.html).
+The example saves the parent and children in one transaction, as does `app/backend/db/crud.py`. Grouping dependent changes in one transaction lets them succeed together. See [session and transaction basics](https://docs.sqlalchemy.org/en/20/orm/session_basics.html).
 
 ### Read the Same Records with SQL and the ORM
 
 ```python
 from sqlalchemy import select
-from backend.db.database import SessionLocal
-from backend.db.models import Carousel
+from db.database import SessionLocal
+from db.models import Carousel
 
 with SessionLocal() as session:
     names = session.scalars(
@@ -433,7 +432,7 @@ This table is important because it lets us reconstruct:
 │   ├── etl.py
 │   ├── pyproject.toml
 │   ├── README.md
-│   ├── requirements.txt
+│   ├── pyproject.toml
 │   └── uv.lock
 ```
 
@@ -642,17 +641,12 @@ Base.metadata.create_all(engine)
 
 ## Running the Database
 
-From the repository root, change to `app/`. With the configuration below prepared, start PostgreSQL and pgAdmin:
+From the repository root, change to `app/`. With the configuration below prepared,
+start the stack, including PostgreSQL and pgAdmin:
 
 ```bash
 cd app
-docker compose --profile tools up -d db pgadmin
-```
-
-If the services are already built, you can also run:
-
-```bash
-docker compose --profile tools up -d db pgadmin
+docker compose up
 ```
 
 ---
@@ -812,7 +806,7 @@ Ignoring a file only affects untracked files. Check whether your file is already
 From `app/`, with the backend running:
 
 ```bash
-docker compose exec backend python -c "import os; print('DATABASE_URL configured:', bool(os.getenv('DATABASE_URL')))"
+docker compose exec backend uv run python -c "import os; print('DATABASE_URL configured:', bool(os.getenv('DATABASE_URL')))"
 ```
 
 **Expected output:**

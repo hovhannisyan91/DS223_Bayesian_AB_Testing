@@ -713,8 +713,8 @@ docstring, its small example, and the related tutorial sentence together.
 
 ```bash
 # From the repository root, after editing:
-python -m pytest -q
-mkdocs build --strict
+uv run pytest -q
+uv run mkdocs build --strict
 git diff --check
 git diff -- app/ds/main.py tutorial/content/08_worked_example.qmd
 ```

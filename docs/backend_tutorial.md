@@ -44,13 +44,25 @@ curl -X POST http://localhost:8000/tutorial/items \
 The Python examples are in `app/backend/routes/tutorial.py`, starting with
 `say_hello`, `example_item`, `example_post` and `example_put`.
 
-## 2. Requests with a tutorial database
+## 2. Items database
 
 The `/tutorial/db/items` endpoints use a separate SQLite file named
 `app/backend/tutorial.db`. The first database request creates the file and
 its `tutorial_items` table automatically. No `.env` changes are needed.
 
-Each row has `id`, `name` and `price`. Try this sequence in `/docs`:
+The `tutorial_items` table has three columns:
+
+| Column | Type | Meaning |
+|---|---|---|
+| `id` | Integer | Generated primary key |
+| `name` | String | Required item name, up to 100 characters |
+| `price` | Float | Required item price |
+
+`TutorialItem` in `app/backend/db/tutorial_database.py` defines this table.
+`get_tutorial_db()` creates it if needed and supplies a session to each database
+endpoint. The session closes after the request.
+
+Try this sequence in `/docs`:
 
 1. **GET** `/tutorial/db/items`: the new database returns `[]`.
 2. **POST** `/tutorial/db/items` with `{"name": "Notebook", "price": 3.5}`:
