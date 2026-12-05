@@ -42,7 +42,6 @@ def _store_carousel(record: dict) -> str:
         "name": record["name"],
         "total_alternatives": record["total_alternatives"],
         "visible_count": record["visible_count"],
-        "created_at": record["created_at"],
         "round_number": record["round_number"],
         "alternatives": pd.DataFrame(record["alternatives"])[ALTERNATIVE_COLUMNS],
         "history": record["interactions"],
@@ -244,7 +243,7 @@ def carousels_table() -> pd.DataFrame:
             "carousel_id": cid, "name": carousel["name"],
             "visible_count": carousel["visible_count"],
             "total_alternatives": carousel["total_alternatives"],
-            "created_at": carousel["created_at"], "round_number": carousel["round_number"],
+            "round_number": carousel["round_number"],
             "total_impressions": impressions, "total_clicks": clicks,
             "average_reward": f"{clicks / rounds if rounds else 0.0:.2%}",
         })

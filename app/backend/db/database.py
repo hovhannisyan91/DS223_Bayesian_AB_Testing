@@ -1,4 +1,4 @@
-"""Engine and sessions shared by the API and ETL.
+"""Engine and sessions for the API.
 
 Set DATABASE_URL before starting. Docker uses host "db"; local processes use
 "localhost". Importing this module does not connect to the database.
@@ -34,7 +34,7 @@ def initialize_database(bind: Engine = engine) -> None:
         This is initialization, not a migration. Back up legacy data and use
         a new database or plan a migration. This function never drops tables.
     """
-    from . import models  # Register the canonical tables.
+    from db import models  # Register the tables before creating them.
 
     inspector = inspect(bind)
     for table in Base.metadata.sorted_tables:

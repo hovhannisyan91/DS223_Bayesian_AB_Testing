@@ -38,6 +38,7 @@ nav:
   - Simple example: examples.md
   - ETL: etl.md
   - API: api.md
+  - Backend tutorial: backend_tutorial.md
   - APP: app.md
   - API models: api_models.md
   - Testing: testing.md
@@ -55,7 +56,7 @@ plugins:
   - mkdocstrings:
       handlers:
         python:
-          paths: ["."]
+          paths: [".", "app/backend", "app/etl", "app/front"]
           options:
             docstring_style: google
             show_root_heading: true

@@ -22,26 +22,35 @@ for exercises and does not rebuild history; use interactions for user feedback.
 See [the worked request example](examples.md) or the running
 [OpenAPI playground](http://localhost:8000/docs).
 
+For a step-by-step introduction to GET, POST, PUT and DELETE, see the
+[backend tutorial](backend_tutorial.md). It starts with request-only examples
+under `/tutorial`, then uses a separate dummy SQLite database under
+`/tutorial/db/items`.
+
 ## Application
 
-::: app.backend.main
+::: main
 
 ## Sessions and initialization
 
-::: app.backend.db.database
+::: db.database
 
 ## Database operations
 
-::: app.backend.db.crud
+::: db.crud
 
 ## Carousel routes
 
-::: app.backend.routes.carousels
+::: routes.carousels
 
 ## Interaction route
 
-::: app.backend.routes.interactions
+::: routes.interactions
 
 ## System routes
 
-::: app.backend.routes.system
+::: routes.system
+
+## Tutorial routes
+
+::: routes.tutorial

@@ -1,14 +1,13 @@
 # ETL reference
 
-ETL is a one-shot seed job. It initializes the canonical product tables and
+ETL is a one-shot seed job. It initializes the product tables and
 loads one three-offer example from CSV. It uses the same `DATABASE_URL` and
-SQLAlchemy models as the backend.
+table structure as the backend, with its own copy of the database code.
 
 From the repository root, with dependencies installed and a database configured:
 
 ```bash
-python -m app.etl.create_tables
-python -m app.etl.etl
+uv run --directory app/etl python etl.py
 ```
 
 The first seed run inserts one carousel. Later runs skip its UUID and preserve
@@ -21,14 +20,14 @@ a second product schema.
 
 ## Seed loader
 
-::: app.etl.etl
+::: etl
 
 ## Table initialization
 
-::: app.etl.create_tables
+::: create_tables
 
-## Compatibility imports
+## ETL database code
 
-::: app.etl.Database.database
+::: Database.database
 
-::: app.etl.Database.models
+::: Database.models

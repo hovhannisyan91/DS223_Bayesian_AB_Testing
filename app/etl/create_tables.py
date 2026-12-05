@@ -1,10 +1,10 @@
 """Initialize product tables without deleting or migrating existing data.
 
-Run from the repository root:
-    python -m app.etl.create_tables
+Run from app/etl:
+    uv run python create_tables.py
 """
 
-from app.backend.db.database import initialize_database
+from Database.database import initialize_database
 
 
 def main() -> None:

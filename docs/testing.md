@@ -16,11 +16,9 @@ was not migrated or changed. Optional pgAdmin was not part of this check.
 With Python 3.14, install the root development dependencies and run:
 
 ```bash
-uv venv --python 3.14
-uv pip install -r requirements-dev.txt
-source .venv/bin/activate
-python -m pytest -q
-mkdocs build --strict
+uv sync --locked
+uv run pytest -q
+uv run mkdocs build --strict
 uv run --project tutorial quarto render tutorial
 ```
 
@@ -34,14 +32,14 @@ examples, and the standalone tutorial examples.
 
 ## Check the running PostgreSQL stack
 
-From `app/`, run `docker compose up --build -d` and
-`docker compose ps -a`. ETL should exit 0; PostgreSQL and the API should be
+From `app/`, run `docker compose up`. Use `docker compose ps -a` in a second
+terminal to inspect the services. ETL should exit 0; PostgreSQL and the API should be
 healthy. The API liveness endpoint alone does not check database connectivity.
 
 From the repository root, with the Python dependencies installed:
 
 ```bash
-python examples/carousel_walkthrough.py
+uv run python examples/carousel_walkthrough.py
 ```
 
 This creates a temporary project, verifies one click and one no-click round
@@ -52,7 +50,7 @@ session, and confirm saved observations remain.
 To check two concurrent submissions of the same round against the running stack:
 
 ```bash
-LIVE_API_URL=http://localhost:8000 python -m pytest tests/test_live_api.py -q
+LIVE_API_URL=http://localhost:8000 uv run pytest tests/test_live_api.py -q
 ```
 
 Expect one accepted request, one 409 response and exactly one saved event. This
@@ -63,7 +61,7 @@ To exercise the Streamlit pages inside the actual frontend image, including its
 HTTP calls to the backend and PostgreSQL, run from the repository root:
 
 ```bash
-docker compose -f app/docker-compose.yaml exec -T frontend python - < tests/check_container_ui.py
+docker compose -f app/docker-compose.yaml exec -T frontend uv run python - < tests/check_container_ui.py
 ```
 
 This checks creation, click/no-click feedback, analytics, reset and deletion.
@@ -84,8 +82,9 @@ It creates and cleans up its own project, preserving existing projects.
   use feedback endpoints for normal interactions.
 - Initialization detects missing columns in conflicting legacy tables. It
   does not migrate old schemas or add constraints to pre-existing tables.
-- Browser refresh and container restart preserve observations in a named volume.
-  Removing the volume deletes its data.
+- Browser refresh and container restart preserve observations in
+  `app/postgres_data/`. Deleting that folder deletes the stored database.
 
-The existing reset scripts use `down -v` and remove old bind directories; avoid
-them when preserving data. Normal `docker compose down` retains named volumes.
+The existing reset scripts remove the local data folders; avoid them when
+preserving data. Normal `docker compose down` keeps both `app/postgres_data/`
+and `app/pgadmin_data/`.

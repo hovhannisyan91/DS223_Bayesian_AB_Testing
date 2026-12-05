@@ -1,7 +1,7 @@
 """Run a three-offer example against the real API.
 
 From the repository root, with dependencies installed and the API running:
-    python examples/carousel_walkthrough.py
+    uv run python examples/carousel_walkthrough.py
 
 Set API_URL to use a different server. This creates a temporary carousel and
 deletes only that carousel in finally, even if an assertion fails.

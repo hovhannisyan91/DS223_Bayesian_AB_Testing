@@ -1,6 +1,6 @@
 # Five-minute product demo
 
-1. Start the stack with `docker compose up --build -d` from `app/`.
+1. Start the stack with `docker compose up` from `app/`.
    Check `docker compose ps -a`: ETL exits 0; database and API are healthy.
 2. Open <http://localhost:8501>, choose **Create three-offer example**, and
    explain that three alternatives compete for two slots.

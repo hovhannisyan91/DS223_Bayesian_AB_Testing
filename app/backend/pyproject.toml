@@ -1,7 +1,3 @@
-[build-system]
-requires = ["setuptools>=69", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "bandit-backend"
 version = "0.1.0"
@@ -14,7 +10,3 @@ dependencies = [
     "psycopg2-binary>=2.9.0,<3",
     "pydantic>=2.5.0,<3",
 ]
-
-[tool.setuptools]
-packages = ["backend", "backend.db", "backend.routes"]
-package-dir = {backend = "."}

@@ -1,7 +1,7 @@
 """Load a small, repeatable example into the same schema used by FastAPI.
 
-Run from the repository root after initializing tables:
-    python -m app.etl.etl
+Run from app/etl to initialize tables and load the seed data:
+    uv run python etl.py
 
 Existing seed UUIDs are skipped, so rerunning ETL never resets observations or
 overwrites titles edited by a user. CSV files are validated before any writes.
@@ -13,9 +13,9 @@ from pathlib import Path
 from uuid import UUID
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.backend.db.database import SessionLocal
-from app.backend.db.models import Alternative, Carousel
-from app.backend.db.schemas import AlternativeBase, CarouselCreate
+from Database.database import SessionLocal, initialize_database
+from Database.models import Alternative, Carousel
+from Database.schemas import AlternativeBase, CarouselCreate
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
@@ -83,4 +83,5 @@ def load_seed_data(session_factory: sessionmaker[Session] = SessionLocal, data_d
 
 
 if __name__ == "__main__":
+    initialize_database()
     print(f"Inserted {load_seed_data()} example carousel(s).")

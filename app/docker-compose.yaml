@@ -5,74 +5,68 @@ services:
     image: postgres:17
     restart: unless-stopped
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "${DB_PORT}:5432"
     environment:
-      POSTGRES_USER: ${DB_USER:?Set DB_USER in app/.env}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in app/.env}
-      POSTGRES_DB: ${DB_NAME:?Set DB_NAME in app/.env}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 5s
       timeout: 5s
       retries: 12
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - ./postgres_data:/var/lib/postgresql/data
 
   pgadmin:
     image: dpage/pgadmin4
-    profiles: ["tools"]
+    user: root # Allow writing to the local pgadmin_data folder.
+    restart: unless-stopped
     environment:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     ports:
-      - "${PGADMIN_PORT:-5050}:80"
+      - "${PGADMIN_PORT}:80"
     volumes:
-      - pgadmin_data:/var/lib/pgadmin
+      - ./pgadmin_data:/var/lib/pgadmin
     depends_on:
       db:
         condition: service_healthy
 
   etl:
-    build:
-      context: .
-      dockerfile: etl/Dockerfile
+    build: ./etl
+    pull_policy: build
     environment:
       DATABASE_URL: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
     depends_on:
       db:
         condition: service_healthy
 
-#   backend:
-#     build:
-#       context: .
-#       dockerfile: backend/Dockerfile
-#     restart: unless-stopped
-#     environment:
-#       DATABASE_URL: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
-#     ports:
-#       - "${BACKEND_PORT:-8000}:8000"
-#     healthcheck:
-#       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
-#       interval: 5s
-#       timeout: 5s
-#       retries: 12
-#     depends_on:
-#       etl:
-#         condition: service_completed_successfully
+  backend:
+    build: ./backend
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${DB_USER}:${DB_PASSWORD}@db:5432/${DB_NAME}
+    ports:
+      - "${BACKEND_PORT}:8000"
+    healthcheck:
+      test: ["CMD", "uv", "run", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      etl:
+        condition: service_completed_successfully
 
-#   frontend:
-#     build:
-#       context: ./front
-#       dockerfile: Dockerfile
-#     restart: unless-stopped
-#     environment:
-#       API_URL: http://backend:8000
-#     ports:
-#       - "${FRONTEND_PORT:-8501}:8501"
-#     depends_on:
-#       backend:
-#         condition: service_healthy
-
-volumes:
-  postgres_data:
-  pgadmin_data:
+  frontend:
+    build: ./front
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      API_URL: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT}:8501"
+    depends_on:
+      backend:
+        condition: service_healthy

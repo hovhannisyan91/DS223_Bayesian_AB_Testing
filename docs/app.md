@@ -8,7 +8,7 @@ Saved state is reloaded on each page rerun. The current sampled display stays
 in the browser session while its round is current. A new browser session may
 sample a new display, while saved observations remain.
 
-Start from the repository root with `streamlit run app/front/main.py`. Set
+Start from the repository root with `uv run --directory app/front streamlit run main.py`. Set
 `API_URL` for your backend; the local default is `http://localhost:8000`.
 
 ## HTTP client
@@ -33,7 +33,7 @@ Start from the repository root with `streamlit run app/front/main.py`. Set
 
 ## Standalone arithmetic example
 
-Run `python -m app.ds.main` without starting any services. Its docstring examples
+Run `uv run --directory app/ds python main.py` without starting any services. Its docstring examples
 are also executed by pytest.
 
 ::: app.ds.main

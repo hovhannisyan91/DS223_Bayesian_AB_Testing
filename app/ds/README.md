@@ -1,6 +1,6 @@
 # Standalone arithmetic example
 
-Run `python -m app.ds.main` from the repository root to see the three-offer
+Run `uv run python main.py` from this directory to see the three-offer
 posterior means without starting any services. The function's docstring includes
 examples executed by pytest. This folder is not a deployed service.
 

@@ -1,4 +1,4 @@
-"""Canonical tables reused by the API and ETL.
+"""API tables; keep the ETL copy in Database/models.py in sync.
 
 Carousel IDs are UUIDs. Alternative.id is a database row ID; Alternative.alt_id
 is the one-based ID used in feedback within its carousel. Timestamps use UTC.
@@ -9,7 +9,7 @@ from sqlalchemy.orm import relationship
 import uuid
 from datetime import datetime, timezone
 
-from .database import Base
+from db.database import Base
 
 
 def _utc_now():
@@ -24,7 +24,6 @@ class Carousel(Base):
     name = Column(String, nullable=False)
     total_alternatives = Column(Integer, nullable=False)
     visible_count = Column(Integer, nullable=False)
-    created_at = Column(DateTime, default=_utc_now)
     round_number = Column(Integer, default=1)
 
     alternatives = relationship("Alternative", back_populates="carousel", cascade="all, delete-orphan", order_by="Alternative.alt_id")

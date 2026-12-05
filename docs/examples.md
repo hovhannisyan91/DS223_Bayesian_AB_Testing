@@ -68,7 +68,7 @@ With the API running and the development dependencies installed, run from the
 repository root:
 
 ```bash
-python examples/carousel_walkthrough.py
+uv run python examples/carousel_walkthrough.py
 ```
 
 Expected output:

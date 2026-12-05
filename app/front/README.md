@@ -1,9 +1,10 @@
 # Streamlit frontend
 
-From the repository root, install `requirements-dev.txt`, start the API, and run:
+Install `uv`, start the API, and run from this directory:
 
 ```bash
-streamlit run app/front/main.py
+uv sync --locked
+uv run streamlit run main.py
 ```
 
 `API_URL` defaults to `http://localhost:8000`; Compose sets it to

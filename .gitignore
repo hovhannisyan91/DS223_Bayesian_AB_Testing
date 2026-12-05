@@ -5,6 +5,7 @@ app/etl/*
 !app/etl/Database/
 !app/etl/Database/*.py
 !app/etl/Dockerfile
+!app/etl/.dockerignore
 !app/etl/pyproject.toml
 !app/etl/uv.lock
 !app/etl/.python-version
@@ -84,6 +85,7 @@ cover/
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
+tutorial.db*
 
 # Flask stuff:
 instance/

@@ -1,7 +1,7 @@
 """Check the actual frontend image against its API and PostgreSQL services.
 
 Run from the repository root after Compose starts:
-    docker compose -f app/docker-compose.yaml exec -T frontend python - < tests/check_container_ui.py
+    docker compose -f app/docker-compose.yaml exec -T frontend uv run python - < tests/check_container_ui.py
 
 This script creates and deletes only its own temporary project.
 """

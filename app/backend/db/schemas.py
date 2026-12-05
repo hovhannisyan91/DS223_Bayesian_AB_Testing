@@ -115,7 +115,6 @@ class Carousel(CarouselBase):
 
     model_config = ConfigDict(from_attributes=True)
     id: UUID
-    created_at: datetime
     round_number: int
     alternatives: list[Alternative] = Field(default_factory=list)
     interactions: list[Interaction] = Field(default_factory=list)

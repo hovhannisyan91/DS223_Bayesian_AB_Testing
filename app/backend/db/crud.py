@@ -7,7 +7,7 @@ writes to the same carousel.
 
 from uuid import UUID
 from sqlalchemy.orm import Session
-from . import models, schemas
+from db import models, schemas
 
 
 class InvalidFeedback(ValueError):
@@ -19,8 +19,8 @@ class StaleRound(ValueError):
 
 
 def get_carousels(db: Session) -> list[models.Carousel]:
-    """Return projects in creation order, including alternatives and history."""
-    return db.query(models.Carousel).order_by(models.Carousel.created_at, models.Carousel.id).all()
+    """Return projects ordered by UUID, including alternatives and history."""
+    return db.query(models.Carousel).order_by(models.Carousel.id).all()
 
 
 def get_carousel(db: Session, carousel_id: UUID) -> models.Carousel | None:

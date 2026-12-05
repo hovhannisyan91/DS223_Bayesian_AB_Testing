@@ -3,13 +3,15 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 
-from app.backend.db.database import Base, initialize_database
-from app.backend.db.models import Carousel
-from app.etl.etl import load_seed_data
+from Database.database import initialize_database as initialize_etl_database
+from db.database import initialize_database
+from db.models import Carousel
+from etl import load_seed_data
 
 
 def test_seed_uses_product_schema_and_preserves_feedback():
     engine = create_engine("sqlite://")
+    initialize_etl_database(engine)
     initialize_database(engine)
     sessions = sessionmaker(bind=engine)
     assert load_seed_data(sessions) == 1

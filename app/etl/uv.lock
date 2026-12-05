@@ -14,7 +14,7 @@ wheels = [
 [[package]]
 name = "bandit-etl"
 version = "0.1.0"
-source = { editable = "." }
+source = { virtual = "." }
 dependencies = [
     { name = "psycopg2-binary" },
     { name = "pydantic" },

@@ -10,8 +10,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.backend.db.database import Base, get_db
-from app.backend.main import create_app
+from db.database import Base, get_db
+from main import create_app
 
 
 @pytest.fixture

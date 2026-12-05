@@ -1,7 +1,3 @@
-[build-system]
-requires = ["setuptools>=69", "wheel"]
-build-backend = "setuptools.build_meta"
-
 [project]
 name = "front"
 version = "0.1.0"
@@ -15,6 +11,3 @@ dependencies = [
     "streamlit>=1.56.0",
     "requests>=2.32.0",
 ]
-
-[tool.setuptools]
-py-modules = ["bandit_utils", "api_client"]
